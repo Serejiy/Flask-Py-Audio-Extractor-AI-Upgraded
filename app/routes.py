@@ -3,31 +3,35 @@ import os
 import tempfile
 from werkzeug.utils import secure_filename
 from moviepy.editor import VideoFileClip
-from flask import render_template, redirect, url_for, request, flash, jsonify,send_file,send_from_directory,session,abort
-from pydub import AudioSegment
+from flask import render_template, redirect, url_for, request, flash, send_file, send_from_directory
 from flask_login import login_user, login_required, logout_user, current_user
 from app.models import User, AudioFile
-import time
-from uuid import uuid4
 
-AUDIO_DIRECTORY = os.path.abspath('audio_storage')
+# Saved MP3 files live next to run.py in audio_storage/<user id>/
+AUDIO_DIRECTORY = os.path.join(os.path.dirname(app.root_path), 'audio_storage')
 
 
 @app.route('/')
 def index():
+    # Logged-in users go straight to their start page
+    if current_user.is_authenticated:
+        return redirect(url_for('logged_index'))
     return render_template('index.html')
 
 @app.route('/extract')
+@login_required
 def extract():
     return render_template('extract.html')
 
-@app.route('/share')
-def share():
-    return render_template('share.html')
+# Flask answers with error 413 when an upload is bigger than MAX_CONTENT_LENGTH (config.py)
+@app.errorhandler(413)
+def file_too_large(error):
+    limit_mb = app.config['MAX_CONTENT_LENGTH'] // (1024 * 1024)
+    return f'The video is too large. The limit is {limit_mb} MB.', 413
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
+    return db.session.get(User, int(user_id))
 
 @app.route('/registration', methods=['GET', 'POST'])
 def registration():
@@ -42,7 +46,7 @@ def registration():
         else:
             # Хеширование пароля с использованием Flask-Bcrypt
             hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
-            
+
             new_user = User(username=username, password=hashed_password)
             db.session.add(new_user)
             db.session.commit()
@@ -69,7 +73,7 @@ def login():
 
             if user:
                 if bcrypt.check_password_hash(user.password, password):
-                    
+
                     login_user(user)
                     flash('Login successful!', 'success')
                     return redirect(url_for('logged_index'))
@@ -96,42 +100,61 @@ def logout():
 @app.route('/crop', methods=['POST'])
 @login_required
 def crop():
+    video_file = request.files.get('video')
+    if not video_file:
+        return 'No video file was sent.', 400
+
     try:
-        start_time = float(request.form.get('start_time'))
-        end_time = float(request.form.get('end_time'))
-        video_file = request.files['video']
-        user_filename = request.form.get('filename', 'output')
-        action = request.form.get('action', 'download')
+        start_time = float(request.form.get('start_time', 0))
+        end_time = float(request.form.get('end_time', 0))
+    except ValueError:
+        return 'Start and end time must be numbers.', 400
 
-        user_audio_directory = os.path.join(AUDIO_DIRECTORY, str(current_user.id))
-        os.makedirs(user_audio_directory, exist_ok=True)
+    if start_time < 0 or end_time <= start_time:
+        return 'The end of the selection must be after the start.', 400
 
-        unique_filename = user_filename
-        counter = 1
-        while os.path.exists(os.path.join(user_audio_directory, f'{unique_filename}.mp3')):
-            unique_filename = f'{user_filename}_{counter}'
-            counter += 1
+    # secure_filename removes unsafe parts like "../" from the name,
+    # so nobody can write files outside their own folder
+    user_filename = secure_filename(request.form.get('filename', '')) or 'audio'
 
+    user_audio_directory = os.path.join(AUDIO_DIRECTORY, str(current_user.id))
+    os.makedirs(user_audio_directory, exist_ok=True)
+
+    unique_filename = user_filename
+    counter = 1
+    while os.path.exists(os.path.join(user_audio_directory, f'{unique_filename}.mp3')):
+        unique_filename = f'{user_filename}_{counter}'
+        counter += 1
+
+    filename = f'{unique_filename}.mp3'
+    output_path = os.path.join(user_audio_directory, filename)
+
+    try:
         with tempfile.TemporaryDirectory() as temp_dir:
             video_path = os.path.join(temp_dir, 'input.mp4')
             video_file.save(video_path)
 
             # Используйте moviepy для отрезки видео и сохранения аудио
             with VideoFileClip(video_path) as video:
-                audio = video.audio.subclip(start_time, end_time)
-                output_path = os.path.join(user_audio_directory, f'{unique_filename}.mp3')
-                audio.write_audiofile(output_path, codec='mp3', fps=44100)            
-            audio_file = AudioFile(filename=f'{unique_filename}.mp3', path=output_path, user=current_user)
-            db.session.add(audio_file)
-            db.session.commit()
+                if video.audio is None:
+                    return 'This video has no audio track.', 400
 
-            if action == 'download':
-                return send_file(output_path, as_attachment=True)
-            elif action == 'save':
-                filename = f'{unique_filename}.mp3'
-                return send_file(output_path, as_attachment=True, download_name=filename)
+                # The browser's idea of the length can differ a little from moviepy's
+                end_time = min(end_time, video.audio.duration)
+                if end_time <= start_time:
+                    return 'The selection is outside the video.', 400
+
+                audio = video.audio.subclip(start_time, end_time)
+                audio.write_audiofile(output_path, codec='mp3', fps=44100)
     except Exception as e:
-        return f"Error during crop: {str(e)}"
+        return f'Error during crop: {e}', 500
+
+    audio_file = AudioFile(filename=filename, path=output_path, user=current_user)
+    db.session.add(audio_file)
+    db.session.commit()
+
+    # The clip is saved to the library and also sent back for download
+    return send_file(output_path, as_attachment=True, download_name=filename)
 
 
 @app.route('/profile')
@@ -141,42 +164,38 @@ def profile():
     return render_template('profile.html', user=current_user, audio_files=audio_files)
 
 
-@app.route('/listen_audio/<user_id>/<filename>')
+@app.route('/listen_audio/<int:user_id>/<filename>')
 def listen_audio(user_id, filename):
-    user = User.query.filter_by(id=user_id).first()
-    username = user.username
-    return render_template('listen_audio.html', user_id=user_id, filename=filename,username=username)
+    user = db.get_or_404(User, user_id)
+    return render_template('listen_audio.html', user_id=user_id, filename=filename, username=user.username)
 
-@app.route('/audio_storage/<user_id>/<filename>')
+@app.route('/audio_storage/<int:user_id>/<filename>')
 def serve_audio(user_id, filename):
-    user_audio_path = os.path.join('audio_storage', str(user_id), filename)
-    user_audio_path = os.path.abspath(user_audio_path)
-
-
-    if os.path.exists(user_audio_path):
-        print(f'file exist')
-        return send_file(user_audio_path, as_attachment=True)
-    else:
-        abort(404)
+    # send_from_directory only serves files that are inside this folder,
+    # so a request can't reach other files on the server (for example app.db)
+    user_audio_directory = os.path.join(AUDIO_DIRECTORY, str(user_id))
+    return send_from_directory(user_audio_directory, filename, as_attachment=True)
 
 
 @app.route('/search_profiles', methods=['GET', 'POST'])
 @login_required
 def search_profiles():
     search_results = []
+    query = ''
 
     if request.method == 'POST':
-        search_username = request.form.get('search_username')
+        query = request.form.get('search_username', '').strip()
 
         # Perform a simple case-insensitive search for matching usernames
-        search_results = User.query.filter(User.username.ilike(f'%{search_username}%')).all()
+        if query:
+            search_results = User.query.filter(User.username.ilike(f'%{query}%')).all()
 
-    return render_template('search_profiles.html', search_results=search_results)
+    return render_template('search_profiles.html', search_results=search_results, query=query)
 
 
-@app.route('/view_profile/<user_id>')
+@app.route('/view_profile/<int:user_id>')
 @login_required
 def view_profile(user_id):
-    user = User.query.get(user_id)
+    user = db.get_or_404(User, user_id)
     audio_files = AudioFile.query.filter_by(user_id=user_id).all()
     return render_template('view_profile.html', user=user, audio_files=audio_files)
