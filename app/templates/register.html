@@ -1,33 +1,26 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
+{% block title %}Create an account: Audio-Extractor{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - Audio-Extractor</title>
-    <link rel="stylesheet" href="static/register_style.css">
-</head>
+{% block content %}
+<div class="container">
+    <section class="auth">
+        <h1>Create an account</h1>
 
-<body>
-    <header>
-        <h1>Register for Audio-Extractor</h1>
-    </header>
+        <form class="panel form" action="{{ url_for('registration') }}" method="post">
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" autocomplete="username" required>
+            </div>
 
-    <section>
-        <form action="/registration" method="post">
-            <label for="username">Username:</label>
-            <input type="text" id="username" name="username" required>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="new-password" required>
+            </div>
 
-            <label for="password">Password:</label>
-            <input type="password" id="password" name="password" required>
-
-            <input type="submit" class="cta-button" value="Register">
+            <button type="submit" class="btn btn-primary btn-block">Create account</button>
         </form>
 
-        <a href="/" class="back-button">Back to Home</a>
+        <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
     </section>
-
-</body>
-
-</html>
-
+</div>
+{% endblock %}

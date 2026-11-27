@@ -1,32 +1,26 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
+{% block title %}Log in: Audio-Extractor{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Audio-Extractor</title>
-    <link rel="stylesheet" href="static/login_style.css">
-</head>
+{% block content %}
+<div class="container">
+    <section class="auth">
+        <h1>Log in</h1>
 
-<body>
-    <header>
-        <h1>Login to Audio-Extractor</h1>
-    </header>
+        <form class="panel form" action="{{ url_for('login') }}" method="post">
+            <div class="field">
+                <label for="login-username">Username</label>
+                <input type="text" id="login-username" name="login-username" autocomplete="username" required>
+            </div>
 
-    <section>
-        <form action="/login" method="post">
-            <label for="login-username">Username:</label>
-            <input type="text" id="login-username" name="login-username" required>
+            <div class="field">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" name="login-password" autocomplete="current-password" required>
+            </div>
 
-            <label for="login-password">Password:</label>
-            <input type="password" id="login-password" name="login-password" required>
-
-            <input type="submit" class="cta-button" value="Login">
+            <button type="submit" class="btn btn-primary btn-block">Log in</button>
         </form>
 
-        <a href="/" class="back-button">Back to Home</a>
+        <p class="auth-switch">No account yet? <a href="{{ url_for('registration') }}">Create one</a></p>
     </section>
-</body>
-
-</html>
-
+</div>
+{% endblock %}

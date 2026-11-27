@@ -1,42 +1,124 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
+{% block body_class %}page{% endblock %}
+{% block main_class %}page-main{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audio-Extractor</title>
-    <link rel="stylesheet" href="static/index.css">
-</head>
-
-<body>
-    <header>
-        <h1>Welcome to Audio-Extractor</h1>
-        <p>Project for extracting audio from vieo files.</p>
-        <div class="cta-buttons">
-            <a class="cta-button" href="/registration">Register</a>
-            <a class="cta-button" href="/login">Login</a>
-        </div>
-    </header>
-
-    <section>
-        <h2>Features</h2>
-        <div class="features">
-            <div class="feature">
-                <h3>Extracting</h3>
-                <p>Upload video files and extract audio from them</p>
-            </div>
-            <div class="feature">
-                <h3>Saving</h3>
-                <p>You can save your audios on your personal account </p>
-            </div>
-            <div class="feature">
-                <h3>Share</h3>
-                <p>You can share your audios to another users</p>
+{% block content %}
+<!-- First screen: the night drawn as slow light, the action beside the real product -->
+<section class="hero" aria-labelledby="hero-title" data-loop>
+    <canvas class="night" aria-hidden="true" data-night></canvas>
+    <div class="container hero-grid">
+        <div class="hero-text">
+            <h1 id="hero-title">Cut the audio out of a video</h1>
+            <p class="lead">Pick a video, drag two handles, download that part as an MP3.</p>
+            <div class="counter">
+                <a class="btn btn-primary btn-lg" href="{{ url_for('registration') }}">Create an account</a>
+                <a class="btn btn-lg" href="{{ url_for('login') }}">Log in</a>
             </div>
         </div>
-    </section>
 
+        <figure class="hero-shot">
+            <div class="shot-frame" data-slot="hero" data-kind="product" data-alt="The extract screen: a video above its waveform, the selected part lit between two handles" style="aspect-ratio: 1600 / 1192">
+                <img src="{{ url_for('static', filename='img/screens/editor.webp') }}" width="1600" height="1192"
+                     alt="The extract screen: a video above its waveform, the part from 0:22.5 to 0:51.0 lit between two metal handles" fetchpriority="high">
+            </div>
+        </figure>
+    </div>
+    <button class="loop-toggle" type="button" data-loop-toggle>Pause motion</button>
+</section>
 
-</body>
+<!-- The three steps stay pinned on the left while the real screens scroll past on the right -->
+<section class="tour" aria-labelledby="tour-title">
+    <div class="container tour-grid">
+        <div class="tour-pin">
+            <h2 id="tour-title">From a video to an MP3</h2>
+            <ol class="tour-steps">
+                <li data-step="1"><h3>Choose a video</h3></li>
+                <li data-step="2"><h3>Select the part you need</h3></li>
+                <li data-step="3"><h3>Get the MP3</h3></li>
+            </ol>
+        </div>
 
-</html>
+        <div class="tour-shots">
+            <figure class="shot" data-shot="1">
+                <div class="shot-frame" data-slot="step-1" data-kind="product" data-alt="The extract screen before a video is chosen" style="aspect-ratio: 1600 / 696">
+                    <img src="{{ url_for('static', filename='img/screens/picker.webp') }}" width="1600" height="696"
+                         alt="The extract screen with the area to choose or drop a video" loading="lazy">
+                </div>
+                <figcaption>Pick a file from your computer. Nothing is uploaded until you press Extract.</figcaption>
+            </figure>
+            <figure class="shot" data-shot="2">
+                <div class="shot-frame" data-slot="step-2" data-kind="product" data-alt="The waveform with the selected part and its start, end and length" style="aspect-ratio: 1600 / 460">
+                    <img src="{{ url_for('static', filename='img/screens/selection.webp') }}" width="1600" height="460"
+                         alt="The waveform with the selected part lit, start 0:22.5, end 0:51.0, length 28.5 seconds" loading="lazy">
+                </div>
+                <figcaption>Drag the handles along the waveform and play the selection to check where it starts and ends.</figcaption>
+            </figure>
+            <figure class="shot" data-shot="3">
+                <div class="shot-frame" data-slot="step-3" data-kind="product" data-alt="The library with the saved clips" style="aspect-ratio: 1600 / 685">
+                    <img src="{{ url_for('static', filename='img/screens/library.webp') }}" width="1600" height="685"
+                         alt="The library with three saved clips and their Listen, Copy link and Download buttons" loading="lazy">
+                </div>
+                <figcaption>Download the clip right away. A copy is saved to your library.</figcaption>
+            </figure>
+        </div>
+    </div>
+</section>
+
+<!-- Share a clip: the player beside the words -->
+<section class="share" aria-labelledby="share-title">
+    <div class="container share-grid">
+        <figure class="shot">
+            <div class="shot-frame" data-slot="player" data-kind="product" data-alt="The listening page of a clip" style="aspect-ratio: 1600 / 747">
+                <img src="{{ url_for('static', filename='img/screens/player.webp') }}" width="1600" height="747"
+                     alt="The listening page of a clip: its waveform, the play button and the time" loading="lazy">
+            </div>
+        </figure>
+
+        <div class="share-text">
+            <h2 id="share-title">Share a clip</h2>
+            <p class="lead">Every clip has its own listening page. Copy the link and send it to anyone. No account is needed to listen.</p>
+            <div class="share-more">
+                <h3>Find people</h3>
+                <p>Search users by name and listen to the clips they saved.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- The close: the hero's action again -->
+<section class="close" aria-labelledby="close-title">
+    <div class="container close-row">
+        <h2 id="close-title">Start with your first video</h2>
+        <div class="counter">
+            <a class="btn btn-primary btn-lg" href="{{ url_for('registration') }}">Create an account</a>
+            <a class="btn btn-lg" href="{{ url_for('login') }}">Log in</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block footer %}
+<footer class="mast">
+    <div class="container">
+        <p class="mast-mark" aria-hidden="true">
+            <svg class="mark" viewBox="0 0 32 32" width="96" height="96">
+                <path class="mark-brackets" d="M12 7H8v18h4M20 7h4v18h-4"/>
+                <path class="mark-index" d="M16 11v10"/>
+            </svg>
+            Audio-Extractor
+        </p>
+        <div class="mast-row">
+            <p>Audio-Extractor is a study project built with Python and Flask.</p>
+            <nav class="mast-links" aria-label="Footer">
+                <a href="https://github.com/Serejiy/Flask-Py-Audio-Extractor-AI-Upgraded">Source code on GitHub</a>
+                <a href="{{ url_for('login') }}">Log in</a>
+                <a href="{{ url_for('registration') }}">Create an account</a>
+            </nav>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/night.js') }}"></script>
+{% endblock %}

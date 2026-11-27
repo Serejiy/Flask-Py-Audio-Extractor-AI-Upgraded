@@ -5,7 +5,7 @@ from flask_migrate import Migrate
 from flask_bcrypt import Bcrypt
 from flask_login import LoginManager
 
-app = Flask(__name__,template_folder='templates',static_folder='templates/static')
+app = Flask(__name__)  # templates in app/templates, CSS/JS/fonts in app/static
 app.config.from_object(Config)
 db = SQLAlchemy(app)
 migrate = Migrate(app, db)

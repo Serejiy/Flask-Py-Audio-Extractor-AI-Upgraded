@@ -1,115 +1,47 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Listening to {{ username }} - {{ filename }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='listen_audio_style.css') }}">
-</head>
-<body>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" integrity="sha512-Fo3rlrZj/k7ujTnHg4CGR2D7kSs0v4LLanw2qksYuRlEzO+tcaEPQogQ0KaoGN26/zrn20ImR1DfuLWnOo7aBA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css" />
-    
-    <div class="container"> 
-        <div class="phone light">
-            <div id="top-menu">
-                <a href="{{ url_for('logged_index') }}" class="button" title="Go Back" aria-label="Go Back">
-                    <i class="fas fa-arrow-left"></i>
-                </a>
-                <button id="mode" class="button" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
-                    <i class="bi bi-brightness-high-fill" id="toggleDark"></i> 
-                </button>
-            </div>
-            
-            <div class="thumbnail-border">
-                <div class="song-thumbnail"></div>
-            </div>
-            
-            <div id="song-details">
-                <h1 class="song-title">{{ filename }}</h1>
-                <span class="artist">{{ username }}</span>
-            </div>
+{% extends 'base.html' %}
+{% block title %}{{ filename }}: Audio-Extractor{% endblock %}
 
-            <div id="time-slider">
-                <div class="slider-times">
-                    <span id="currentTime">0:00</span> 
-                    <span id="duration">0:00</span> 
-                </div>
-                <input type="range" min="0" max="100" value="0" class="slider" id="myRange" aria-label="Time Slider">
-            </div>
-            
-            <div id="song-controls">
-                <div class="button" title="Backward 10 seconds" aria-label="Backward 10 seconds">
-                    <i class="fas fa-backward"></i>
-                </div>
-                <div class="button" title="Play/Pause" aria-label="Play/Pause">
-                    <i class="fas fa-pause"></i>
-                </div>
-                <div class="button" title="Forward 10 seconds" aria-label="Forward 10 seconds">
-                    <i class="fas fa-forward"></i>
-                </div>
-            </div>
-        </div> 
-    </div>
+{% block content %}
+{% set audio_url = url_for('serve_audio', user_id=user_id, filename=filename) %}
+<div class="container">
+    <section class="panel player">
+        <div class="player-head">
+            <h1>{{ filename }}</h1>
+            <p>Shared by {{ username }}</p>
+        </div>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const audioPlayer = new Audio();
-            const audioFilePath = "{{ url_for('serve_audio', user_id=user_id, filename=filename) }}";
-            audioPlayer.src = audioFilePath;
-            
-            const playPauseButton = document.querySelector(".fa-pause");
-            const backButton = document.querySelector(".fa-backward");
-            const forwardButton = document.querySelector(".fa-forward");
-            const timeSlider = document.getElementById("myRange");
-            const currentTimeDisplay = document.getElementById("currentTime");
-            const durationDisplay = document.getElementById("duration");
-    
-            playPauseButton.addEventListener("click", function () {
-                if (audioPlayer.paused) {
-                    audioPlayer.play();
-                    playPauseButton.classList.remove("fa-play");
-                    playPauseButton.classList.add("fa-pause");
-                } else {
-                    audioPlayer.pause();
-                    playPauseButton.classList.remove("fa-pause");
-                    playPauseButton.classList.add("fa-play");
-                }
-            });
-    
-            backButton.addEventListener("click", function () {
-                audioPlayer.currentTime -= 10;
-            });
-    
-            forwardButton.addEventListener("click", function () {
-                audioPlayer.currentTime += 10;
-            });
-    
-            audioPlayer.addEventListener("timeupdate", function () {
-                const percentage = (audioPlayer.currentTime / audioPlayer.duration) * 100;
-                timeSlider.value = percentage;
-    
-                const currentMinutes = Math.floor(audioPlayer.currentTime / 60);
-                const currentSeconds = Math.floor(audioPlayer.currentTime % 60);
-                currentTimeDisplay.textContent = `${currentMinutes}:${currentSeconds}`;
-    
-                const durationMinutes = Math.floor(audioPlayer.duration / 60);
-                const durationSeconds = Math.floor(audioPlayer.duration % 60);
-                durationDisplay.textContent = `${durationMinutes}:${durationSeconds}`;
-            });
-    
-            timeSlider.addEventListener("input", function () {
-                const newPosition = (timeSlider.value * audioPlayer.duration) / 100;
-                audioPlayer.currentTime = newPosition;
-            });
-        });
-    
-        const mod = document.querySelector('#mode');
-    
-        mod.addEventListener('click', () => {
-            document.querySelector('.phone').classList.toggle('dark');
-            document.querySelector('.bi-brightness-high-fill').classList.toggle('bi-moon');
-        }); 
-    </script>
-</body>
-</html>
+        <!-- The played part of the waveform is lit; the invisible range input on top is used for seeking -->
+        <div class="bed player-wave">
+            <canvas id="playerWave" role="img" aria-label="Waveform of the clip, the played part lit"></canvas>
+            <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the clip">
+        </div>
+
+        <div class="player-controls">
+            <button class="btn-round" id="backBtn" type="button" aria-label="Back 10 seconds" title="Back 10 seconds">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 6.5v11L3.5 12zM20 6.5v11L12.5 12z"/></svg>
+            </button>
+            <button class="btn-round btn-play" id="playBtn" type="button" aria-label="Play">
+                <svg id="playIcon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5.5v13L19 12z"/></svg>
+                <svg id="pauseIcon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" hidden><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>
+            </button>
+            <button class="btn-round" id="forwardBtn" type="button" aria-label="Forward 10 seconds" title="Forward 10 seconds">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M13 6.5v11l7.5-5.5zM4 6.5v11l7.5-5.5z"/></svg>
+            </button>
+
+            <p class="player-time">
+                <span id="currentTime">0:00</span>
+                <span class="player-total">/ <span id="duration">0:00</span></span>
+            </p>
+
+            <a class="btn btn-small" href="{{ audio_url }}">Download MP3</a>
+        </div>
+
+        <audio id="audio" src="{{ audio_url }}" preload="metadata"></audio>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/waveform.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/player.js') }}"></script>
+{% endblock %}

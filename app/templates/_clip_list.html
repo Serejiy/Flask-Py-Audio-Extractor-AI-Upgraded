@@ -1,0 +1,14 @@
+{# List of audio clips as rows on hairlines. Used on the library page and on other users' profiles. #}
+<ul class="rows">
+    {% for audio_file in audio_files %}
+        <li class="row clip-row">
+            <span class="clip-name">{{ audio_file.filename }}</span>
+            <span class="row-actions">
+                <a class="btn btn-small" href="{{ url_for('listen_audio', user_id=audio_file.user_id, filename=audio_file.filename) }}">Listen</a>
+                <button class="btn btn-small share-btn" type="button"
+                        data-url="{{ url_for('listen_audio', user_id=audio_file.user_id, filename=audio_file.filename, _external=True) }}">Copy link</button>
+                <a class="btn btn-small btn-quiet" href="{{ url_for('serve_audio', user_id=audio_file.user_id, filename=audio_file.filename) }}">Download</a>
+            </span>
+        </li>
+    {% endfor %}
+</ul>

@@ -1,53 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
+{% block title %}{{ user.username }}: Audio-Extractor{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ user.username }}'s profile</title>
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='profile_style.css') }}">
-</head>
-
-<body>
-    <div class="profile-container">
-        <div class="profile-header">
-            <h1>{{ user.username }}</h1>
-        </div>
-        <div class="profile-content">
-            <h2>{{ user.username }}'s Audio Files</h2>
-            <ul>
-                {% for audio_file in audio_files %}
-                    <li>
-                        {{ audio_file.filename }}
-                        - <a href="{{ url_for('listen_audio', user_id=user.id, filename=audio_file.filename) }}">Listen</a>
-                        - <button class="share-btn" data-url="http://127.0.0.1:5000{{ url_for('listen_audio', user_id=user.id, filename=audio_file.filename) }}">Share</button>
-                    </li>
-                {% endfor %}
-            </ul>
-        </div>
+{% block content %}
+{% set count = audio_files|length %}
+<div class="container">
+    <div class="screen-head">
+        <h1>{{ user.username }}</h1>
+        <p>{{ count }} clip{{ '' if count == 1 else 's' }}</p>
     </div>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-        const shareButtons = document.querySelectorAll('.share-btn');
 
-        shareButtons.forEach(function (button) {
-            button.addEventListener('click', function () {
-                const audioUrl = this.getAttribute('data-url');
-                copyToClipboard(audioUrl);
-                alert('Link copied to clipboard: ' + audioUrl);
-            });
-        });
+    {% if audio_files %}
+        {% include '_clip_list.html' %}
+    {% else %}
+        <div class="empty">
+            <p>{{ user.username }} has no clips yet.</p>
+            <a class="btn" href="{{ url_for('search_profiles') }}">Find other people</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
 
-        function copyToClipboard(text) {
-            const dummy = document.createElement("textarea");
-            document.body.appendChild(dummy);
-            dummy.value = text;
-            dummy.select();
-            document.execCommand("copy");
-            document.body.removeChild(dummy);
-        }
-    });
-    </script>
-</body>
-
-</html>
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/share.js') }}"></script>
+{% endblock %}

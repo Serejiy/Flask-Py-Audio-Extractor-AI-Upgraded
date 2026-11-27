@@ -1,162 +1,82 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Video Cropper</title>
-    <link rel="stylesheet" href="static/extract_style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/14.7.0/nouislider.min.css">
-</head>
-<body>
-    <a id="backToHomeBtn" href="/logged_index" class="button-link">Back to Home</a>
-    <div id="videoContainer">
-        <label class="label" for="videoInput">
-            <input type="file" id="videoInput" accept="video/*" aria-label="Choose a video file">
-        </label>
-        
-        <video id="cropperVideo" width="400" controls></video>
-        
-        <div id="slider"></div>
-        <div id="values">Selected range: <span id="value1"></span> - <span id="value2"></span></div>
-        <div id="buttonContainer">
-            
-            <label class="label" for="filenameInput">
-                <input type="text" id="filenameInput" name="filename" placeholder="Enter output file name">
-            </label>
-            
-            <button id="cropBtn">Crop Video</button>
-            <a id="downloadLink" download="cropped_audio.mp3">Download Cropped Audio</a>
-            <button id="saveToProfileBtn">Save to Profile</button>
-        </div>
+{% extends 'base.html' %}
+{% block title %}Extract audio: Audio-Extractor{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="screen-head">
+        <h1>Extract audio</h1>
+        <p>Choose a video, select the part you need and save it as an MP3.</p>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/14.7.0/nouislider.min.js"></script>
-    <script>
-        var videoInput = document.getElementById('videoInput');
-        var videoContainer = document.getElementById('videoContainer');
-        var cropperVideo = document.getElementById('cropperVideo');
-        var slider = document.getElementById('slider');
-        var value1 = document.getElementById('value1');
-        var value2 = document.getElementById('value2');
-        var cropBtn = document.getElementById('cropBtn');
-        var saveToProfileBtn = document.getElementById('saveToProfileBtn');
-        var downloadLink = document.getElementById('downloadLink');
-        
-        videoInput.addEventListener('change', function (event) {
-            var selectedFile = event.target.files[0];
-        
-            if (selectedFile) {
-                videoContainer.style.display = 'block';
-                cropperVideo.src = URL.createObjectURL(selectedFile);
-            }
-        });
-        
-        cropperVideo.addEventListener('loadedmetadata', function () {
-            initializeSlider();
-        });
-        
-        function initializeSlider() {
-            noUiSlider.create(slider, {
-                start: [0, Math.min(40, cropperVideo.duration)],
-                connect: true,
-                range: {
-                    'min': 0,
-                    'max': cropperVideo.duration
-                }
-            });
-        
-            slider.noUiSlider.on('update', function (values, handle) {
-                if (handle === 0) {
-                    value1.textContent = toTimeString(values[0]);
-                } else {
-                    value2.textContent = toTimeString(values[1]);
-                }
-            });
-        
-            slider.noUiSlider.on('slide', function (values) {
-                cropperVideo.currentTime = values[0];
-            });
-        
-            slider.noUiSlider.on('change', function (values) {
-                cropperVideo.currentTime = values[0];
-                cropperVideo.play();
-            });
-        }
-        
-        cropBtn.addEventListener('click', async function () {
-            var startTime = slider.noUiSlider.get()[0];
-            var endTime = slider.noUiSlider.get()[1];
-            var userFilename = document.getElementById('filenameInput').value;
-        
-            await cropVideo(startTime, endTime, videoInput.files[0], userFilename);
-        });
-        
-        saveToProfileBtn.addEventListener('click', async function () {
-            var startTime = slider.noUiSlider.get()[0];
-            var endTime = slider.noUiSlider.get()[1];
-            var videoFile = videoInput.files[0];
-        
-            await saveToProfile(startTime, endTime, videoFile);
-        });
-        
-        async function cropVideo(startTime, endTime, videoFile, userFilename) {
-            var formData = new FormData();
-            formData.append('start_time', startTime);
-            formData.append('end_time', endTime);
-            formData.append('video', videoFile);
-            formData.append('filename', userFilename);
-            formData.append('action', 'download');
-        
-            try {
-                var response = await fetch('/crop', {
-                    method: 'POST',
-                    body: formData
-                });
-        
-                if (response.ok) {
-                    var blob = await response.blob();
-                    var objectURL = URL.createObjectURL(blob);
-        
-                    downloadLink.href = objectURL;
-                    downloadLink.download = userFilename + '.mp3';
-                    downloadLink.style.display = 'inline';
-                } else {
-                    console.error('Server response was not OK:', response);
-                }
-            } catch (error) {
-                console.error('Error during fetch:', error);
-            }
-        }
-        
-        async function saveToProfile(startTime, endTime, videoFile) {
-            var formData = new FormData();
-            formData.append('start_time', startTime);
-            formData.append('end_time', endTime);
-            formData.append('video', videoFile);
-            formData.append('action', 'save_to_profile');
-        
-            try {
-                var response = await fetch('/crop', {
-                    method: 'POST',
-                    body: formData
-                });
-        
-                if (response.ok) {
-                    console.log('Audio saved to the profile successfully.');
-                } else {
-                    console.error('Server response was not OK:', response);
-                }
-            } catch (error) {
-                console.error('Error during fetch:', error);
-            }
-        }
-        
-        function toTimeString(seconds) {
-            var date = new Date(null);
-            date.setSeconds(seconds);
-            return date.toISOString().substr(11, 8);
-        }
-        
-    </script>
-</body>
-</html>
+    <!-- Step 1: choose a file (click or drag and drop) -->
+    <section class="picker" id="picker">
+        <input type="file" id="videoInput" class="visually-hidden" accept="video/*">
+        <label class="panel picker-label" for="videoInput" id="dropZone">
+            <span class="picker-title">Choose a video or drop it here</span>
+            <span class="picker-hint">Videos up to {{ config['MAX_CONTENT_LENGTH'] // 1048576 }} MB. The video plays in your browser, nothing is uploaded until you press Extract audio.</span>
+        </label>
+    </section>
+
+    <!-- Step 2: preview, select the range on the waveform and extract -->
+    <section class="editor" id="editor" data-crop-url="{{ url_for('crop') }}" data-max-upload="{{ config['MAX_CONTENT_LENGTH'] }}" hidden>
+        <div class="panel editor-deck">
+            <div class="editor-head">
+                <p class="editor-file" id="videoName"></p>
+                <label class="link-button" for="videoInput">Choose another video</label>
+            </div>
+
+            <video id="cropperVideo" controls playsinline></video>
+
+            <!-- The waveform sits in a recessed bed; the two metal handles set the start and the end -->
+            <div class="bed track">
+                <canvas id="waveform" role="img" aria-label="Waveform of the video's sound, the selected part lit"></canvas>
+                <div id="slider"></div>
+            </div>
+            <p class="track-note" id="trackNote" hidden></p>
+
+            <dl class="readout">
+                <div>
+                    <dt>Start</dt>
+                    <dd id="startTime">0:00.0</dd>
+                </div>
+                <div>
+                    <dt>End</dt>
+                    <dd id="endTime">0:00.0</dd>
+                </div>
+                <div class="readout-lit">
+                    <dt>Length</dt>
+                    <dd id="lengthTime">0.0 s</dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="editor-bar">
+            <div class="field">
+                <label for="filenameInput">File name</label>
+                <div class="input-suffix">
+                    <input type="text" id="filenameInput" name="filename" placeholder="my-clip" autocomplete="off">
+                    <span>.mp3</span>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn" id="playSelectionBtn" type="button">Play selection</button>
+                <button class="btn btn-primary" id="cropBtn" type="button">Extract audio</button>
+            </div>
+        </div>
+
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+
+        <div class="actions" id="result" hidden>
+            <a class="btn" id="downloadLink" download>Download MP3</a>
+            <a class="btn btn-quiet" href="{{ url_for('profile') }}">Open library</a>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='vendor/nouislider/nouislider.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/waveform.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/extract.js') }}"></script>
+{% endblock %}

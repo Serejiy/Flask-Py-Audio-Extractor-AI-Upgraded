@@ -1,29 +1,38 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audio-Extractor</title>
-    <link rel="stylesheet" href="static/loged_index_styles.css">
-</head>
+{% block content %}
+{% set count = current_user.audio_files|length %}
+<div class="container">
+    <div class="screen-head">
+        <h1>Hi, {{ current_user.username }}</h1>
+        {% if count %}
+            <p>You have {{ count }} clip{{ '' if count == 1 else 's' }} in your library.</p>
+        {% else %}
+            <p>Your library is empty. Start with your first video.</p>
+        {% endif %}
+    </div>
 
-<body>
-    <section>
-        <a href="/profile" class="dashboard-button">Go to Dashboard</a>
-        <h2>Let's get it started🔊</h2>
-        <div class="features">
-            <div class="feature">
-                <a href="/extract"><h3>Extracting</h3></a>               
-                <p>Upload video files and extract audio from them</p>
-            </div>
-            <div class="feature">
-                <a href="/search_profiles"><h3>Search</h3></a>                
-                <p>You can search for people profiles to see their audios</p>
-            </div>
-        </div>
-        
-    </section>
-</body>
+    <div class="dash">
+        <section class="panel dash-main" aria-labelledby="dash-extract">
+            <h2 id="dash-extract">Extract audio from a video</h2>
+            <p>Choose a file, select the part you need and get an MP3.</p>
+            <a class="btn btn-primary" href="{{ url_for('extract') }}">Choose a video</a>
+        </section>
 
-</html>
+        <ul class="rows dash-links">
+            <li>
+                <a class="row dash-link" href="{{ url_for('profile') }}">
+                    <span class="dash-link-title">Your library</span>
+                    <span class="dash-link-meta">{{ count }} clip{{ '' if count == 1 else 's' }}</span>
+                </a>
+            </li>
+            <li>
+                <a class="row dash-link" href="{{ url_for('search_profiles') }}">
+                    <span class="dash-link-title">Find people</span>
+                    <span class="dash-link-meta">Search users and listen to their clips</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Audio-Extractor{% endblock %}</title>
+    <meta name="description" content="{% block description %}Cut the audio out of a video: pick a part on its waveform and download it as an MP3.{% endblock %}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+    <!-- Light or dark mode before the first paint: a saved choice wins, otherwise the system setting -->
+    <script>
+        document.documentElement.classList.add('js');
+        try { var m = localStorage.getItem('mode'); if (m === 'light' || m === 'dark') document.documentElement.dataset.mode = m; } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}app{% endblock %}">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <!-- Header: a full-width bar; the links depend on whether the user is logged in -->
+    <header class="slab">
+        <div class="container slab-inner">
+            <a class="wordmark" href="{{ url_for('logged_index') if current_user.is_authenticated else url_for('index') }}" aria-label="Audio-Extractor, home">
+                <svg class="mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+                    <path class="mark-brackets" d="M12 7H8v18h4M20 7h4v18h-4"/>
+                    <path class="mark-index" d="M16 11v10"/>
+                </svg>
+                <span>Audio-Extractor</span>
+            </a>
+
+            <nav class="nav" aria-label="Main">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('extract') }}" {% if request.endpoint == 'extract' %}aria-current="page"{% endif %}>Extract audio</a>
+                    <a href="{{ url_for('profile') }}" {% if request.endpoint == 'profile' %}aria-current="page"{% endif %}>Library</a>
+                    <a href="{{ url_for('search_profiles') }}" {% if request.endpoint in ['search_profiles', 'view_profile'] %}aria-current="page"{% endif %}>Find people</a>
+                    <a class="nav-quiet" href="{{ url_for('logout') }}">Log out</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Log in</a>
+                    <a class="btn btn-small" href="{{ url_for('registration') }}">Create account</a>
+                {% endif %}
+
+            </nav>
+
+            <!-- Light and dark mode: a pill track with a metal knob that lights up at night -->
+            <button class="mode-switch" type="button" role="switch" aria-checked="false" data-mode-switch>
+                <span class="mode-track" aria-hidden="true"><span class="mode-knob"></span></span>
+                <span>Night</span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main" class="{% block main_class %}app-main{% endblock %}">
+        <!-- Messages from flash() in routes.py, e.g. "Invalid username or password" -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="container flashes">
+                    {% for category, message in messages %}
+                        <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block footer %}
+        <footer class="colophon">
+            <div class="container colophon-row">
+                <p>Audio-Extractor is a study project built with Python and Flask.</p>
+                <a href="https://github.com/Serejiy/Flask-Py-Audio-Extractor-AI-Upgraded">Source code on GitHub</a>
+            </div>
+        </footer>
+    {% endblock %}
+
+    <script src="{{ url_for('static', filename='js/site.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

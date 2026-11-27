@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Favicon: an in point and an out point, like the marks in a video editor, with a lit index line between them -->
+  <rect width="32" height="32" rx="7" fill="#11151f"/>
+  <path d="M12 7H8v18h4M20 7h4v18h-4" fill="none" stroke="#e9e6df" stroke-width="2.4" stroke-linecap="square"/>
+  <path d="M16 11v10" stroke="#f0b765" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

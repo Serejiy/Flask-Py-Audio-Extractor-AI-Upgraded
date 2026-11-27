@@ -1,0 +1,105 @@
+/* Fonts: self-hosted variable files (SIL Open Font License), latin subset only */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../fonts/instrument-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("../fonts/figtree-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Light mode: Ribbon "dawn". Warm paper, aluminium parts, the night drawn on a teal band.
+   The amber accent is held in both modes, so the brand colour never changes hue. */
+:root {
+  color-scheme: light dark;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  /* App screens use a fixed scale at a ratio of about 1.2 */
+  --app-text-h1: 2rem; --app-text-h2: 1.375rem; --app-text-title: 1.125rem; --app-text-figure: 2.25rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  --color-paper: oklch(98.2% 0.008 82); --color-paper-2: oklch(95.8% 0.011 82); --color-paper-3: oklch(92.3% 0.014 82);
+  --color-ink: oklch(18% 0.006 80); --color-ink-2: oklch(30% 0.008 80); --color-muted: oklch(47% 0.012 80);
+  --color-rule: oklch(89.5% 0.011 82); --color-rule-2: oklch(93.5% 0.009 82);
+  --color-edge: oklch(58% 0.012 80);
+  --color-accent: oklch(70% 0.13 62); --color-accent-soft: oklch(93% 0.035 70); --color-accent-ink: oklch(20% 0.03 62); --color-focus: oklch(52% 0.13 58);
+  --color-accent-2: oklch(65% 0.13 60); --color-lit: oklch(52% 0.13 58);
+  --color-band: oklch(26% 0.045 195); --color-band-ink: oklch(94% 0.012 85); --color-band-muted: oklch(80% 0.025 195);
+  --color-band-accent: oklch(82% 0.095 68); --color-band-accent-ink: oklch(20% 0.03 62);
+  --color-slot: oklch(69% 0.07 80);
+  --color-wave: oklch(68% 0.012 80); --color-bed: oklch(91% 0.013 82);
+  --color-sky: oklch(33% 0.05 200); --color-land: oklch(17% 0.035 200);
+  --color-error: oklch(50% 0.17 27); --color-error-soft: oklch(95% 0.03 27);
+  --color-success: oklch(44% 0.1 150); --color-success-soft: oklch(95% 0.03 150);
+  --metal-hi: oklch(97% 0.006 85); --metal-lo: oklch(85% 0.01 85);
+  --edge-light: inset 0 1px 0 oklch(100% 0 0 / 0.5);
+  --shadow-part: 0 1px 0 oklch(20% 0.01 80 / 0.25), 0 10px 18px -6px oklch(20% 0.01 80 / 0.3);
+  --shadow-panel: 0 1px 0 oklch(20% 0.01 80 / 0.2), 0 24px 48px -16px oklch(20% 0.02 80 / 0.35);
+  --shadow-bed: inset 0 2px 6px oklch(20% 0.01 80 / 0.16), inset 0 -1px 0 oklch(100% 0 0 / 0.6);
+  --body-weight: 400;
+  --font-display: "Instrument Sans", ui-sans-serif, system-ui, sans-serif; --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+  --radius-card: 20px; --radius-part: 6px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: none;
+  --tracking-display: -0.035em; --display-weight: 400;
+}
+
+/* Dark mode: Ribbon "two-in-the-morning". A blue-black night, warm ink, one lit window of amber.
+   Shadows come from black and only sit under machined parts, never as a glow. */
+[data-mode="dark"] {
+  --color-paper: oklch(13.2% 0.022 258); --color-paper-2: oklch(16.4% 0.022 258); --color-paper-3: oklch(19.6% 0.022 258);
+  --color-ink: oklch(93.5% 0.012 85); --color-ink-2: oklch(84% 0.014 85); --color-muted: oklch(72% 0.02 255);
+  --color-rule: oklch(27% 0.02 258); --color-rule-2: oklch(22% 0.02 258);
+  --color-edge: oklch(52% 0.02 255);
+  --color-accent: oklch(82% 0.095 68); --color-accent-soft: oklch(30% 0.045 68); --color-accent-ink: oklch(20% 0.03 62); --color-focus: oklch(80% 0.15 70);
+  --color-accent-2: oklch(87% 0.085 72); --color-lit: oklch(82% 0.095 68);
+  --color-band: oklch(13.2% 0.022 258); --color-band-ink: oklch(93.5% 0.012 85); --color-band-muted: oklch(72% 0.02 255);
+  --color-band-accent: oklch(82% 0.095 68); --color-band-accent-ink: oklch(20% 0.03 62);
+  --color-slot: oklch(24% 0.025 255);
+  --color-wave: oklch(50% 0.02 255); --color-bed: oklch(10.5% 0.02 258);
+  --color-sky: oklch(20% 0.04 250); --color-land: oklch(9% 0.015 258);
+  --color-error: oklch(74% 0.14 25); --color-error-soft: oklch(24% 0.05 25);
+  --color-success: oklch(80% 0.11 150); --color-success-soft: oklch(24% 0.04 150);
+  --metal-hi: oklch(44% 0.012 255); --metal-lo: oklch(25% 0.014 255);
+  --edge-light: inset 0 1px 0 oklch(100% 0 0 / 0.08);
+  --shadow-part: 0 1px 0 oklch(0% 0 0 / 0.45), 0 10px 18px -6px oklch(0% 0 0 / 0.55);
+  --shadow-panel: 0 1px 0 oklch(0% 0 0 / 0.4), 0 24px 48px -16px oklch(0% 0 0 / 0.6);
+  --shadow-bed: inset 0 2px 8px oklch(0% 0 0 / 0.6), inset 0 -1px 0 oklch(100% 0 0 / 0.05);
+  --body-weight: 350;
+}
+
+/* No saved choice: follow the system setting */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    --color-paper: oklch(13.2% 0.022 258); --color-paper-2: oklch(16.4% 0.022 258); --color-paper-3: oklch(19.6% 0.022 258);
+    --color-ink: oklch(93.5% 0.012 85); --color-ink-2: oklch(84% 0.014 85); --color-muted: oklch(72% 0.02 255);
+    --color-rule: oklch(27% 0.02 258); --color-rule-2: oklch(22% 0.02 258);
+    --color-edge: oklch(52% 0.02 255);
+    --color-accent: oklch(82% 0.095 68); --color-accent-soft: oklch(30% 0.045 68); --color-accent-ink: oklch(20% 0.03 62); --color-focus: oklch(80% 0.15 70);
+  --color-accent-2: oklch(87% 0.085 72); --color-lit: oklch(82% 0.095 68);
+    --color-band: oklch(13.2% 0.022 258); --color-band-ink: oklch(93.5% 0.012 85); --color-band-muted: oklch(72% 0.02 255);
+    --color-band-accent: oklch(82% 0.095 68); --color-band-accent-ink: oklch(20% 0.03 62);
+    --color-slot: oklch(24% 0.025 255);
+    --color-wave: oklch(50% 0.02 255); --color-bed: oklch(10.5% 0.02 258);
+    --color-sky: oklch(20% 0.04 250); --color-land: oklch(9% 0.015 258);
+    --color-error: oklch(74% 0.14 25); --color-error-soft: oklch(24% 0.05 25);
+    --color-success: oklch(80% 0.11 150); --color-success-soft: oklch(24% 0.04 150);
+    --metal-hi: oklch(44% 0.012 255); --metal-lo: oklch(25% 0.014 255);
+    --edge-light: inset 0 1px 0 oklch(100% 0 0 / 0.08);
+    --shadow-part: 0 1px 0 oklch(0% 0 0 / 0.45), 0 10px 18px -6px oklch(0% 0 0 / 0.55);
+    --shadow-panel: 0 1px 0 oklch(0% 0 0 / 0.4), 0 24px 48px -16px oklch(0% 0 0 / 0.6);
+    --shadow-bed: inset 0 2px 8px oklch(0% 0 0 / 0.6), inset 0 -1px 0 oklch(100% 0 0 / 0.05);
+    --body-weight: 350;
+  }
+}
